@@ -152,6 +152,24 @@ window.PICTOGRAMS = {
     <path d="M19 12h18M19 24h14"/>
     <path class="muted" d="M19 36h16"/>`,
 
+  // One shared document: every line keeps the colour of whoever wrote it,
+  // and one writer's line is taken back while the others stay
+  'hedgedoc-helfer': `
+    <rect class="paper" x="5" y="5" width="28" height="38" rx="2"/>
+    <g class="teal">
+      <circle class="solid" cx="11" cy="13" r="2.5"/>
+      <path d="M17 13h11"/>
+    </g>
+    <g class="orange">
+      <circle class="solid" cx="11" cy="24" r="2.5"/>
+      <path class="dotted" d="M17 24h11"/>
+      <path d="M45 13v6a5 5 0 0 1-5 5h-4m3.5-3.5L36 24l3.5 3.5"/>
+    </g>
+    <g class="violet">
+      <circle class="solid" cx="11" cy="35" r="2.5"/>
+      <path d="M17 35h7"/>
+    </g>`,
+
   // Several exams, each with its own clock
   timers: `
     <path d="M14 6V4M12 3h4M34 6V4M32 3h4M24 24v-2M22 21h4"/>

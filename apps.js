@@ -148,6 +148,18 @@ window.APPS = [
     description: 'Für Gruppenarbeit im eigenen Raum: Auf der Seite zur Raumbuchung in WebUntis siehst du sofort, wo eine Kleingruppe von Lernenden selbstständig arbeiten kann – still oder im Gespräch. Geeignete Räume, die zur gewählten Zeit frei sind, bekommen „★ geeignet“ und stehen oben in der Liste; belegte und ungeeignete Räume treten zurück.'
   },
   {
+    id: 'hedgedoc-helfer',
+    title: 'HedgeDoc-Helfer',
+    kind: 'Userscript',
+    audience: ['teacher'],
+    maturity: 3.8,
+    url: 'https://github.com/B3-AWP/b3_enhance_webuntis',
+    install: 'https://github.com/B3-AWP/b3_enhance_webuntis/raw/refs/heads/main/hedgedoc-helper.user.js',
+    installNote: 'Mit Violentmonkey oder Tampermonkey, angemeldet bei GitHub (privates Repository). Nur die Lehrkraft installiert es.',
+    summary: 'Zeigt in HedgeDoc, wer in einem gemeinsamen Klassenkonto was geschrieben hat – mit Rückgängig, Sperre und Schutz vor Vandalismus.',
+    description: 'Schreibt eine Klasse mit einem gemeinsamen Konto in HedgeDoc (ip-generation.de), kann HedgeDoc die Lernenden nicht unterscheiden. Mit diesem Userscript sieht die Lehrkraft es trotzdem; die Lernenden installieren nichts. Jede Verbindung wird zu einer Person mit eigener Farbe, benannt per Klick oder über „!ich Vorname“ in einer eigenen Zeile. Jede Aktion lässt sich auch später zurücknehmen und wiederherstellen, ohne dass verloren geht, was andere seitdem geschrieben haben; haben andere im selben Text weitergeschrieben, zeigt eine Vorschau beide Möglichkeiten. Einzelne lassen sich für Sekunden oder länger sperren, die ganze Klasse lässt sich anhalten, bis du sie freigibst. Geschützt werden fremder Text, gesperrte Adressen wie giphy.com, große Einfügungen und Schimpfwörter. Bilder bleiben erlaubt und stehen mit Vorschau in einer eigenen Liste, auf Wunsch erst nach deiner Freigabe. Neue Knöpfe in der Werkzeugleiste des Editors fügen nummerierte Aufgaben, Abschnitte je Name oder Gruppe, Tabellen, Kästen, aufklappbare Lösungen und eigene Vorlagen ein. Alles bleibt im Browser der Lehrkraft.'
+  },
+  {
     id: 'subnetting',
     title: 'B3 IPv4 Subnet Rechner',
     kind: 'Web-App',
