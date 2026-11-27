@@ -1,6 +1,6 @@
 /* ================================================================
    B3 Schulportal Styleguide — style.css
-   Version 6.3 · light + dark (default: follows the system) · school blue + IT green
+   Version 6.5 · light + dark (default: follows the system) · school blue + IT green
 
    The one stylesheet for standalone B3 web apps. Documentation,
    markup contracts and rules: STYLEGUIDE.md. Living demo: index.html.
@@ -123,7 +123,7 @@
   --code-light-function: #0d5c9e;
   --code-light-border:   #dde0e3;
 
-  /* --- Chart colors (validated categorical palette, v5 order) --
+  /* --- Chart colors (validated categorical palette) ------------
      Fixed order, assigned in sequence, never cycled or shuffled.
      Six-check validator: all pass (adjacent normal ΔE ≥ 15.5,
      CVD ΔE ≥ 11). Green/red/amber stay reserved for status.     */
@@ -146,21 +146,33 @@
   --space-6: 18px;
   --space-8: 24px;
 
-  /* --- Typography (rem so browser zoom and display mode work) -
+  /* --- Typography ---------------------------------------------
+     Five text sizes and three display sizes — nothing else. All in
+     rem: they follow the reader's browser font size and zoom, and
+     display mode scales the whole page by scaling the root.
+
+     Text sizes are FIXED, not fluid. A 10" tablet and a 15" laptop
+     are read from the same distance, so the letters must be the same
+     size on both; the narrower screen gets fewer columns, not smaller
+     type. Only headline and display figures shrink on narrow screens
+     (clamp), because there they compete with the content for room.
+     The 86" board is a different distance, not a different width:
+     that is display mode (§ 19), never a media query.
+
      Source Sans 3 runs smaller than most UI faces: 16px here reads
      like 15px Inter and sets narrower, so the UI stays compact.
-     Scale ≈ 1.2 steps, rounded to whole pixels.                  */
+     Steps ≈ 1.2, rounded to whole pixels at the default root size. */
   --font-family: 'Source Sans 3', 'Source Sans Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'Source Code Pro', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
-  --font-size-xs:   0.8125rem;  /* 13px */
-  --font-size-sm:   0.875rem;   /* 14px */
-  --font-size-base: 1rem;       /* 16px */
-  --font-size-lg:   1.1875rem;  /* 19px */
-  --font-size-xl:   1.375rem;   /* 22px */
-  --font-size-2xl:  1.75rem;    /* 28px */
-  --font-size-metric: 2.25rem;  /* 36px key figure */
-  --font-size-hero:   3.25rem;  /* 52px — one hero figure per view */
-  --font-size-timer:  7rem;     /* 112px exam countdown */
+  --font-size-sm:   0.875rem;   /* 14px  labels, hints, meta, tags, table heads */
+  --font-size-base: 1rem;       /* 16px  body, controls, card titles */
+  --font-size-lg:   1.1875rem;  /* 19px  lede, sub-sections, quiz question */
+  --font-size-xl:   1.375rem;   /* 22px  section heading */
+  --font-size-2xl:  clamp(1.5rem, 1.25rem + 1vw, 1.75rem);       /* 24–28px  page title */
+  --font-size-metric: 2.25rem;                                   /* 36px     key figure */
+  --font-size-hero:   clamp(2.5rem, 1.75rem + 3vw, 3.25rem);     /* 40–52px  one hero figure per view */
+  --font-size-timer:  clamp(4.5rem, 2rem + 10vw, 7rem);          /* 72–112px exam countdown */
+  --font-size-xs: var(--font-size-sm);  /* removed step (13px); alias so older app CSS keeps working */
   --font-weight-normal:   400;
   --font-weight-medium:   600;  /* labels, buttons, nav (Source Sans has no visible 500) */
   --font-weight-semibold: 600;
@@ -503,7 +515,7 @@ a.app-brand:hover {
 .brand-mark {
   flex-shrink: 0;
   color: var(--color-primary-600);
-  font-size: 1.625rem;
+  font-size: var(--font-size-2xl);
   font-weight: 800;
   letter-spacing: -0.045em;
   line-height: 1;
@@ -537,7 +549,7 @@ a.app-brand:hover {
 }
 
 .app-subtitle {
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-sm);
   color: var(--color-text-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -1025,6 +1037,10 @@ a.app-brand:hover {
   color: var(--color-error-text);
 }
 
+.btn.danger:active {
+  background: var(--color-error-bg-strong);
+}
+
 .btn.small {
   min-height: 30px;
   padding: var(--space-1) var(--space-3);
@@ -1160,7 +1176,7 @@ button.pill[aria-pressed="true"]:hover {
 .pill.compact {
   min-height: 24px;
   padding: 2px var(--space-3);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-sm);
 }
 
 /* Removable tag: the pill is a <span>; only the nested
@@ -1234,13 +1250,13 @@ button.pill[aria-pressed="true"]:hover {
 .badge.tag {
   background: transparent;
   box-shadow: inset 0 0 0 1px currentColor;
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
   padding: 0 var(--space-2);
 }
 
 /* ================================================================
-   9. FEEDBACK — alerts, toasts, spinner
+   9. FEEDBACK — alerts, toasts, spinner, empty state
    ================================================================ */
 
 /* Alert: persistent inline message. role="alert" for errors,
@@ -1405,6 +1421,39 @@ body > .toast {
   gap: var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
+}
+
+/* Empty state — always state + next action */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-5);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.empty-state svg {
+  width: 32px;
+  height: 32px;
+  margin-bottom: var(--space-1);
+  color: var(--color-text-muted);
+}
+
+.empty-state p {
+  max-width: 40ch;
+}
+
+.empty-state p:first-of-type {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.empty-state .btn {
+  margin-top: var(--space-3);
 }
 
 /* ================================================================
@@ -1757,6 +1806,14 @@ legend.form-label {
   cursor: not-allowed;
 }
 
+/* Read-only: a value to read and copy, not to edit. Stays focusable
+   and keeps full text contrast (unlike disabled). */
+.form-input[readonly],
+.form-textarea[readonly] {
+  background-color: var(--color-hover);
+  border-color: var(--color-border);
+}
+
 /* Select with a chevron drawn in currentColor (works in dark mode) */
 .form-select {
   appearance: none;
@@ -1810,6 +1867,14 @@ legend.form-label {
   height: 16px;
   flex-shrink: 0;
   margin-top: 1px;
+}
+
+/* Error summary above a long form: how many fields need attention,
+   each one a link to its field. b3.js fills it for form[data-validate]:
+   <div class="alert error form-summary" role="alert" tabindex="-1" hidden></div> */
+.form-summary ul {
+  margin-top: var(--space-1);
+  padding-left: var(--space-6);
 }
 
 /* Multi-column form: fields flow into as many ≥ 14rem columns as fit */
@@ -2219,6 +2284,11 @@ legend.form-label {
   -webkit-overflow-scrolling: touch;
 }
 
+/* b3.js makes an overflowing table focusable, so it scrolls by keyboard */
+.table-scroll:focus-visible {
+  outline-offset: -2px;
+}
+
 /* Long class lists: sticky header inside a scrolling box */
 .table-scroll.sticky {
   max-height: 70vh;
@@ -2301,6 +2371,55 @@ legend.form-label {
 
 .data-table tbody tr:last-child > * {
   border-bottom: none;
+}
+
+/* Sortable column — b3.js sorts table[data-sortable]:
+   <th scope="col" aria-sort="none"><button class="sort-btn" type="button">Punkte</button></th>
+   The mark shows both directions while unsorted (muted) and the
+   active one in ink; aria-sort carries the state. */
+.sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2));
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  vertical-align: bottom;   /* same line in every column, whichever side the mark is on */
+  cursor: pointer;
+}
+
+.sort-btn:hover {
+  background: var(--color-hover);
+}
+
+.sort-btn::after {
+  content: '';
+  flex-shrink: 0;
+  width: 8px;
+  height: 12px;
+  background: var(--color-border-strong);
+  clip-path: polygon(50% 0, 100% 40%, 0 40%, 50% 0, 50% 100%, 0 60%, 100% 60%, 50% 100%);
+}
+
+[aria-sort="ascending"] > .sort-btn::after {
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 40%, 0 40%);
+}
+
+[aria-sort="descending"] > .sort-btn::after {
+  background: currentColor;
+  clip-path: polygon(50% 100%, 0 60%, 100% 60%);
+}
+
+/* Right-aligned columns: the mark goes left, so the label stays
+   flush with the figures below it */
+.data-table .numeric > .sort-btn {
+  flex-direction: row-reverse;
 }
 
 .data-table tfoot td,
@@ -2439,7 +2558,7 @@ legend.form-label {
 }
 
 /* Horizontal bars — best for long German category names, rankings
-   and per-student values. <div class="hbar-chart" role="list"> … */
+   and per-student values. <div class="hbar-chart" role="img" aria-label="…"> */
 .hbar-chart {
   display: grid;
   grid-template-columns: fit-content(40%) minmax(0, 1fr) auto;
@@ -2529,7 +2648,7 @@ legend.form-label {
 }
 
 .donut-caption {
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
 
@@ -2549,7 +2668,7 @@ legend.form-label {
 
 .chart-svg .axis text {
   fill: var(--chart-label);
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
 }
 
@@ -2575,7 +2694,7 @@ legend.form-label {
 
 .chart-svg .value-label {
   fill: var(--color-text);
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
 }
@@ -2780,6 +2899,33 @@ legend.form-label {
   color: var(--color-text-muted);
 }
 
+/* Note — a box of learning content inside the text: Merke, Tipp,
+   Beispiel, Definition. A quiet well, like the shaded box in a
+   textbook; the title word names the kind. Not a status message:
+   system feedback is an .alert.
+   <aside class="note"><p class="note-title">Merke</p><p>…</p></aside> */
+.note {
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-hover);
+  border-radius: var(--radius);
+}
+
+.note > * + * {
+  margin-top: var(--space-2);
+}
+
+.note-title {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: var(--color-text);
+}
+
+.note code,
+.note kbd {
+  background: var(--color-surface);
+}
+
 /* Inline code — IT-school essential */
 code {
   font-family: var(--font-mono);
@@ -2858,7 +3004,7 @@ code {
   border-radius: var(--radius) var(--radius) 0 0;
   color: var(--code-comment);
   font-family: var(--font-mono);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-sm);
 }
 
 .code-figure.light .code-header {
@@ -2905,7 +3051,7 @@ code {
 
 kbd {
   font-family: var(--font-mono);
-  font-size: 0.8125em;
+  font-size: 0.875em;
   background: var(--color-surface);
   border: 1px solid var(--color-border-strong);
   border-bottom-width: 2px;
@@ -3090,39 +3236,6 @@ kbd {
   flex-shrink: 0;
 }
 
-/* Empty state — always state + next action */
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  padding: var(--space-8) var(--space-5);
-  text-align: center;
-  color: var(--color-text-muted);
-}
-
-.empty-state svg {
-  width: 32px;
-  height: 32px;
-  margin-bottom: var(--space-1);
-  color: var(--color-text-muted);
-}
-
-.empty-state p {
-  max-width: 40ch;
-}
-
-.empty-state p:first-of-type {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text);
-}
-
-.empty-state .btn {
-  margin-top: var(--space-3);
-}
-
 /* ================================================================
    17. LEARNING COMPONENTS (Lernsituation sequence)
    mandatory-badge → situation-box → action-steps → resources →
@@ -3220,7 +3333,7 @@ kbd {
 
 /* Situation box — the scenario of a Lernsituation. Drawn like the
    box on a printed worksheet: a ruled frame with its label set into
-   the top edge (fieldset/legend). The h4 sits on the line. */
+   the top edge (fieldset/legend). The heading sits on the line. */
 .situation-box {
   background: var(--color-surface);
   border: 1px solid var(--color-border-strong);
@@ -3229,8 +3342,10 @@ kbd {
   margin: calc(var(--space-3) + 2px) 0 var(--space-5);
 }
 
-/* :first-child lifts this above `.prose :is(h2, h3, h4):first-child` */
-.situation-box h4:first-child {
+/* The heading takes the level the page outline needs (h2 right under
+   the page title, h3/h4 deeper down); it always looks the same.
+   :first-child lifts this above `.prose :is(h2, h3, h4):first-child` */
+.situation-box :is(h2, h3, h4):first-child {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -3268,7 +3383,8 @@ kbd {
   margin-bottom: var(--space-5);
 }
 
-.action-steps h4 {
+.action-steps :is(h2, h3, h4) {
+  margin-top: 0;
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-bold);
   color: var(--color-text);
@@ -3303,7 +3419,6 @@ kbd {
   font-variant-numeric: tabular-nums;
 }
 
-/* Resource links — type shown by icon AND text */
 /* Resource links: a link with a type label, not a button-chip.
    The icon is a neutral glyph; the type word ("PDF", "6 min")
    carries the meaning. Status hues stay reserved for status. */
@@ -3422,17 +3537,17 @@ details.collapsible .collapsible-inner {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
+  width: 1.6364em;               /* 18px; em, so ring and dot keep their proportions in display mode */
+  height: 1.6364em;
   border-radius: 50%;
-  font-size: 11px;
+  font-size: 0.6875rem;          /* the check mark inside the dot — a glyph, not text */
   font-weight: var(--font-weight-bold);
   line-height: 1;
   flex-shrink: 0;
 }
 
 .progress-icon.complete    { background: var(--color-primary-600); color: var(--color-on-primary); }
-.progress-icon.in-progress { color: transparent; box-shadow: inset 0 0 0 2px var(--color-primary-600), inset 0 0 0 5px var(--color-surface), inset 0 0 0 9px var(--color-primary-600); }
+.progress-icon.in-progress { color: transparent; box-shadow: inset 0 0 0 0.18em var(--color-primary-600), inset 0 0 0 0.45em var(--color-surface), inset 0 0 0 0.82em var(--color-primary-600); }
 .progress-icon.not-started { color: transparent; box-shadow: inset 0 0 0 1px var(--color-border-strong); }
 
 /* Course navigation */
@@ -3644,20 +3759,206 @@ details.collapsible .collapsible-inner {
 .quiz-feedback.correct   { background: var(--color-success-bg); color: var(--color-success-deep); }
 .quiz-feedback.incorrect { background: var(--color-error-bg);   color: var(--color-error-text); }
 
+/* Number answer with unit. A self-check field where the unit is part of
+   the task: the learner types only the number. .correct/.incorrect
+   carry a mark, not color alone. */
+.input-unit {
+  display: flex;
+  align-items: stretch;
+  max-width: 14rem;
+}
+
+.input-unit .form-input {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  text-align: right;
+}
+
+.input-unit-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-left: 0;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--color-hover);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+.input-unit.correct .form-input   { border-color: var(--color-success-icon); background: var(--color-success-bg); color: var(--color-success-deep); }
+.input-unit.incorrect .form-input { border-color: var(--color-error-icon);   background: var(--color-error-bg);   color: var(--color-error-text); }
+.input-unit.correct .input-unit-label::after   { content: '✓'; color: var(--color-success-text); font-weight: var(--font-weight-bold); }
+.input-unit.incorrect .input-unit-label::after { content: '✗'; color: var(--color-error-text);   font-weight: var(--font-weight-bold); }
+
+/* Checked exercise — b3.js evaluates form[data-exercise]: every field
+   with data-answer inside .input-unit / .match-row gets .correct or
+   .incorrect; the result line says how many are right.
+   <p class="exercise-result" data-exercise-result role="status"></p> */
+.exercise-result {
+  font-weight: var(--font-weight-medium);
+}
+
+.exercise-result:empty {
+  display: none;
+}
+
+/* Matching exercise: each term gets one answer from a native select, so it
+   works with keyboard and screen readers without drag and drop. */
+.match {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.match-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 1.25rem;
+  gap: var(--space-3);
+  align-items: center;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.match-term {
+  font-weight: var(--font-weight-medium);
+}
+
+.match-row::after {
+  content: '';
+  font-weight: var(--font-weight-bold);
+}
+
+.match-row.correct::after   { content: '✓'; color: var(--color-success-text); }
+.match-row.incorrect::after { content: '✗'; color: var(--color-error-text); }
+.match-row.correct .form-select   { border-color: var(--color-success-icon); }
+.match-row.incorrect .form-select { border-color: var(--color-error-icon); }
+
+@media (max-width: 480px) {
+  .match-row { grid-template-columns: minmax(0, 1fr) 1.25rem; }
+  .match-row .form-select { grid-column: 1; }
+}
+
+/* Speaker line: a person from the Lernsituation says something. Photo or
+   .person-avatar, name, role, text. No speech bubble: paper, not comic. */
+.speaker {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.speaker-photo {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  flex-shrink: 0;
+}
+
+.speaker-body {
+  min-width: 0;
+}
+
+.speaker-name {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.speaker-role {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-normal);
+}
+
+.speaker-text {
+  margin: 0;
+}
+
 /* ================================================================
-   19. DISPLAY MODE (projector / exam dashboard)
-   Everything is rem-based, so scaling the root scales all of it.
-   <html class="display-mode">; optional photo background on <body>
-   with .overlay + .card.glass.
+   19. DISPLAY MODE (projector / classroom board)
+   <html class="display-mode">. Everything is rem-based, so scaling
+   the root scales all of it.
+
+   The root is tied to the WIDTH OF THE BOARD (vw), not to pixels: a
+   board shows the same picture whether it runs 1080p or 4K, and what
+   decides legibility is how big a letter is on the wall. At
+   15% + 2.6vw the base size is about 2.7 % of the board width —
+   on the school's 86" boards (1.9 m wide) type 5.2 cm tall with 3.4 cm capitals,
+   legible to 7.5 m (capital height ≥ 16 arc minutes, ISO 9241-303);
+   lg and larger carry to the back row at 8 m and beyond.
+   The small % share keeps the reader’s own font setting in play.
+
+   For rooms up to 5 m, <html class="display-mode near"> fits about
+   half as much again on the board.
+   Optional photo background on <body> with .overlay + .card.glass.
    ================================================================ */
 html.display-mode {
-  font-size: 175%; /* 200% for large rooms */
-  --header-height: 3.5rem;
+  font-size: clamp(175%, calc(15% + 2.6vw), 650%);
+  --header-height: 2.25rem;
+  --font-size-timer: 5rem;   /* 26 cm digits on an 86" board; leaves the board's height for the rest */
+  /* Gaps follow the board too, but stay tight: a projected page needs
+     bigger letters, not more air (about a third of what plain scaling
+     would give). In rem, so the layout keeps its proportions at any
+     board resolution. */
+  --space-1: 0.09rem;
+  --space-2: 0.13rem;
+  --space-3: 0.22rem;
+  --space-4: 0.26rem;
+  --space-5: 0.35rem;
+  --space-6: 0.39rem;
+  --space-8: 0.52rem;
+}
+
+/* A board has no height to spare: label and figure share one line */
+html.display-mode .timer-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 0.4rem;
+}
+
+html.display-mode .timer-item-label {
+  margin-bottom: 0;
+}
+
+/* What must grow with the type: icons and the progress tiles. */
+html.display-mode .main-content {
+  padding-bottom: var(--space-6);
+}
+
+html.display-mode :is(.btn, .pill, .badge, .alert, .toast) svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+html.display-mode .progress-tiles {
+  gap: 0.2rem;
+  padding-top: 0.75rem;
+}
+
+html.display-mode .progress-tiles .tile {
+  height: 0.5rem;
+  min-width: 0.75rem;
+  max-width: 3rem;
+}
+
+html.display-mode .progress-tiles .tile.current::before {
+  border-left-width: 0.3rem;
+  border-right-width: 0.3rem;
+  border-top-width: 0.35rem;
+}
+
+html.display-mode.near {
+  font-size: clamp(150%, calc(15% + 1.7vw), 450%);
 }
 
 /* A projector layout on a phone is just too big: fall back to normal size */
 @media (max-width: 768px) {
-  html.display-mode {
+  html.display-mode,
+  html.display-mode.near {
     font-size: 100%;
   }
 }
@@ -3698,8 +3999,11 @@ html.display-mode {
   }
 
   /* Sidebar becomes a horizontally scrolling nav strip */
+  /* position: relative keeps .visually-hidden labels inside the strip
+     (static would let them widen the page) */
   .sidebar {
-    position: static;
+    position: relative;
+    top: auto;
     width: 100%;
     max-height: none;
     padding: 0 var(--space-2);
@@ -3720,18 +4024,20 @@ html.display-mode {
   }
 
   .sidebar-nav a,
-  .course-nav-item {
+  .sidebar .course-nav-item {
     white-space: nowrap;
     padding: var(--space-1) var(--space-3);
     min-height: 34px;
   }
 
   .sidebar-nav a[aria-current="page"],
-  .course-nav-item[aria-current="page"] {
+  .sidebar .course-nav-item[aria-current="page"] {
     box-shadow: inset 0 -3px 0 var(--color-primary-600);
   }
 
-  .course-nav {
+  /* Only the course nav in the sidebar becomes a strip; one inside
+     the content keeps its rows */
+  .sidebar .course-nav {
     flex-direction: row;
   }
 
@@ -3767,12 +4073,6 @@ html.display-mode {
 
   .grid .span-2 {
     grid-column: auto;
-  }
-
-  :root {
-    --font-size-timer: 4.5rem;
-    --font-size-hero: 2.5rem;
-    --font-size-2xl: 1.5rem;
   }
 
   .timer-bar {
@@ -3897,6 +4197,20 @@ html.display-mode {
     stroke: CanvasText;
   }
 
+  .sort-btn::after {
+    forced-color-adjust: none;
+    background: GrayText;
+  }
+
+  [aria-sort="ascending"] > .sort-btn::after,
+  [aria-sort="descending"] > .sort-btn::after {
+    background: CanvasText;
+  }
+
+  .note {
+    border: 1px solid CanvasText;
+  }
+
   .switch input {
     border: 1px solid CanvasText;
   }
@@ -3943,8 +4257,48 @@ html.display-mode {
   .menu,
   .skip-link,
   .task-input-bar,
+  .toolbar,
+  .pager,
+  .tabs,
+  .breadcrumb,
+  .timer-controls,
+  .upload-zone,
+  .code-copy,
+  .modal-close,
   .chart-data summary {
     display: none !important;
+  }
+
+  /* A scrolling table would print only its visible part: let long
+     class lists run over as many pages as they need, and repeat the
+     head on each */
+  .table-scroll,
+  .table-scroll.sticky {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .table-scroll.sticky thead th {
+    position: static;
+  }
+
+  .data-table thead {
+    display: table-header-group;
+  }
+
+  .sort-btn::after {
+    display: none;
+  }
+
+  /* Tints are dropped by most printers: keep boxes readable as lines */
+  .note,
+  .alert {
+    border: 1px solid var(--color-border-strong);
+  }
+
+  h1, h2, h3, h4,
+  .section-header {
+    break-after: avoid;
   }
 
   body {
@@ -3961,6 +4315,19 @@ html.display-mode {
     break-inside: avoid;
   }
 
+  /* A card that holds a table may be longer than a page */
+  .card.flush {
+    break-inside: auto;
+    overflow: visible;
+  }
+
+  .situation-box,
+  .note,
+  .alert,
+  .quiz-options {
+    break-inside: avoid;
+  }
+
   .metric {
     break-inside: avoid;
   }
@@ -3971,7 +4338,7 @@ html.display-mode {
 
   .prose a[href^="http"]::after {
     content: ' (' attr(href) ')';
-    font-size: 0.85em;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
@@ -3991,7 +4358,7 @@ html.display-mode {
 .text-error   { color: var(--color-error-text); }
 .text-warning { color: var(--color-warning-text); }
 .text-sm      { font-size: var(--font-size-sm); }
-.text-xs      { font-size: var(--font-size-xs); }
+.text-xs      { font-size: var(--font-size-sm); }  /* alias of .text-sm since v6.5 */
 .tabular      { font-variant-numeric: tabular-nums; }
 .truncate     { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 

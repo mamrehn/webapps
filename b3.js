@@ -1,6 +1,6 @@
 /* ================================================================
    B3 Schulportal Styleguide — b3.js
-   Version 6.3 · optional, dependency-free behaviors for style.css
+   Version 6.5 · optional, dependency-free behaviors for style.css
 
    <script src="b3.js" defer></script>
 
@@ -13,7 +13,10 @@
      B3.confirm({ title, message, confirmLabel, cancelLabel, danger }) → Promise<boolean>
      B3.setTheme('system'|'light'|'dark')     persisted in localStorage 'b3-theme'
      B3.getTheme() → 'system'|'light'|'dark'  the stored preference (default 'system')
+     B3.validate(form) → boolean              German messages, focus on the first problem
+     B3.setFieldError(field, message)         your own checks; '' clears the error
      B3.fmt.date / time / dateTime / number / percent / bytes / duration
+     B3.parseNumber('1,5') → 1.5              German or English decimal input
      B3.init(root)
 
    Theme preference: 'system' (default, follows prefers-color-scheme
@@ -42,7 +45,10 @@
     set(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* private mode */ } }
   };
 
-  /* --- German formats (§ Language): 15.07.2026 · 14:30 Uhr · 1,5 · 87 % */
+  /* --- German formats (§ Language): 15.07.2026 · 14:30 Uhr · 1,5 · 87 %.
+     Number and unit are joined by a no-break space, so "10 MB" and
+     "14:30 Uhr" never break across two lines. */
+  const NBSP = '\u00a0';
   const fmt = {
     date: (d) => new Date(d).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }),
     time: (d) => new Date(d).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr',
@@ -62,6 +68,13 @@
       return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
     }
   };
+
+  /* What learners type: "1,5", "1.5", "1.234,5", "−3" → number (NaN if none) */
+  function parseNumber(text) {
+    let t = String(text).trim().replace(/[\s\u00a0\u202f]/g, '').replace(/[−–]/g, '-');
+    if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+    return t === '' ? NaN : Number(t);
+  }
 
   /* --- Theme ------------------------------------------------------ */
   // Preference 'system' | 'light' | 'dark'; data-theme gets the resolved value.
@@ -132,18 +145,28 @@
     el.querySelector('span').textContent = message;
     el.querySelector('.toast-close').addEventListener('click', () => el.remove());
     toastRegion().appendChild(el);
-    // Errors stay until dismissed; everything else leaves after 5 s.
+    // Errors stay until dismissed; everything else leaves after 5 s —
+    // but not while someone is reading it (pointer over it, focus in it).
     const duration = options.duration ?? (kind === 'error' ? 0 : 5000);
-    if (duration > 0) setTimeout(() => el.remove(), duration);
+    if (duration > 0) {
+      let timer = setTimeout(() => el.remove(), duration);
+      const hold = () => clearTimeout(timer);
+      const release = () => { clearTimeout(timer); timer = setTimeout(() => el.remove(), 2000); };
+      el.addEventListener('mouseenter', hold);
+      el.addEventListener('focusin', hold);
+      el.addEventListener('mouseleave', release);
+      el.addEventListener('focusout', release);
+    }
     return el;
   }
 
   /* --- Confirm dialog -------------------------------------------- */
+  let uid = 0;
   function confirmDialog({ title, message, confirmLabel = 'Bestätigen', cancelLabel = 'Abbrechen', danger = false }) {
     return new Promise((resolve) => {
       const dialog = document.createElement('dialog');
       dialog.className = 'modal';
-      const id = 'b3-confirm-' + Date.now();
+      const id = 'b3-confirm-' + (++uid);
       dialog.setAttribute('aria-labelledby', id);
       dialog.innerHTML =
         '<div class="modal-header"><h2 class="modal-title" id="' + id + '"></h2></div>' +
@@ -259,6 +282,7 @@
       menu.addEventListener('keydown', (e) => {
         const list = items();
         const i = list.indexOf(document.activeElement);
+        if (e.key === 'Tab') { menu.hidePopover(); return; }   // focus returns to the button, Tab moves on
         const keys = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: list.length - 1 };
         if (!(e.key in keys)) return;
         e.preventDefault();
@@ -332,12 +356,23 @@
     });
   }
 
-  /* Quiz: <div class="quiz-options" data-quiz> with <button class="quiz-option" data-correct="true">
-     and a sibling <div class="quiz-feedback-slot" data-correct-text="…" data-incorrect-text="…"> */
+  /* Quiz: <div class="quiz-options" data-quiz> with <button class="quiz-option" data-correct="true">,
+     a sibling <div data-correct-text="…" data-incorrect-text="…"> for the feedback and an
+     optional sibling <button data-quiz-reset> ("Nochmal versuchen"), shown once answered. */
   function initQuiz(root) {
     root.querySelectorAll('.quiz-options[data-quiz]').forEach((group) => {
       if (!once(group)) return;
       const slot = group.parentElement.querySelector('[data-correct-text]');
+      const retry = group.parentElement.querySelector('[data-quiz-reset]');
+      if (retry) {
+        retry.hidden = true;
+        retry.addEventListener('click', () => {
+          group.querySelectorAll('.quiz-option').forEach((o) => { o.disabled = false; o.classList.remove('correct', 'incorrect'); });
+          if (slot) slot.innerHTML = '';
+          retry.hidden = true;
+          group.querySelector('.quiz-option')?.focus();
+        });
+      }
       group.addEventListener('click', (e) => {
         const chosen = e.target.closest('.quiz-option');
         if (!chosen || chosen.disabled) return;
@@ -357,7 +392,255 @@
           fb.querySelector('div span').textContent = right ? slot.dataset.correctText : slot.dataset.incorrectText;
           slot.appendChild(fb);
         }
+        if (retry) retry.hidden = false;
         group.dispatchEvent(new CustomEvent('b3:answer', { detail: { correct: right, option: chosen }, bubbles: true }));
+      });
+    });
+  }
+
+  /* Checked exercise: <form data-exercise> with fields carrying data-answer
+     (several accepted answers: "GPIO 17|17"; numbers may add data-tolerance).
+     Marks .input-unit / .match-row as .correct / .incorrect and writes the
+     result into [data-exercise-result]. Empty fields stay open, unmarked. */
+  function initExercises(root) {
+    root.querySelectorAll('form[data-exercise]').forEach((form) => {
+      if (!once(form)) return;
+      const result = form.querySelector('[data-exercise-result]');
+      const fields = () => [...form.querySelectorAll('[data-answer]')];
+      const box = (field) => field.closest('.input-unit, .match-row') || field;
+      const unmark = (field) => { box(field).classList.remove('correct', 'incorrect'); field.removeAttribute('aria-invalid'); };
+      const isRight = (field) => {
+        const given = field.value.trim();
+        return field.dataset.answer.split('|').some((answer) => {
+          const want = parseNumber(answer);
+          if (!Number.isNaN(want) && field.tagName !== 'SELECT') {
+            const tolerance = parseNumber(field.dataset.tolerance ?? '0') || 0;
+            return Math.abs(parseNumber(given) - want) <= tolerance + 1e-9;
+          }
+          return given.toLowerCase() === answer.trim().toLowerCase();
+        });
+      };
+      form.noValidate = true;
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        let correct = 0, open = 0;
+        const all = fields();
+        all.forEach((field) => {
+          unmark(field);
+          if (!field.value.trim()) { open++; return; }   // selects start with <option value="">Bitte wählen</option>
+          const right = isRight(field);
+          if (right) correct++;
+          else field.setAttribute('aria-invalid', 'true');
+          box(field).classList.add(right ? 'correct' : 'incorrect');
+        });
+        if (result) {
+          const done = correct === all.length;
+          let text = correct + ' von ' + all.length + ' richtig';
+          text += open ? ', ' + open + ' noch offen.' : '.';
+          const why = done ? result.dataset.correctText : result.dataset.incorrectText;
+          result.textContent = text + (why ? ' ' + why : '');
+        }
+        form.dispatchEvent(new CustomEvent('b3:check', { detail: { correct, open, total: all.length }, bubbles: true }));
+      });
+      // A changed answer is no longer the checked one
+      const edited = (e) => { if (e.target.matches?.('[data-answer]')) unmark(e.target); };
+      form.addEventListener('input', edited);
+      form.addEventListener('change', edited);
+      form.addEventListener('reset', () => { fields().forEach(unmark); if (result) result.textContent = ''; });
+    });
+  }
+
+  /* Sortable tables: <table data-sortable>, sortable columns carry
+     <th aria-sort="none"><button class="sort-btn">…</button></th>.
+     Understands German numbers ("1,5", "46 / 50", "87 %") and dates
+     ("15.07.2026"); a cell may give its own key with data-sort="…".
+     Empty cells and "–" always go last. */
+  function sortKey(cell) {
+    const text = (cell?.dataset.sort ?? cell?.textContent ?? '').trim();
+    if (!text || /^[–—-]$/.test(text)) return { empty: true, text };
+    const d = /^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:,?\s+(\d{1,2}):(\d{2}))?/.exec(text);
+    if (d) return { num: new Date(+d[3], d[2] - 1, +d[1], +(d[4] || 0), +(d[5] || 0)).getTime(), text };
+    const n = /^[+\-−–]?\s*\d[\d.]*(?:,\d+)?/.exec(text);
+    return n ? { num: parseNumber(n[0]), text } : { text };
+  }
+
+  const collator = new Intl.Collator('de', { numeric: true, sensitivity: 'base' });
+
+  function initSort(root) {
+    root.querySelectorAll('table[data-sortable]').forEach((table) => {
+      if (!once(table)) return;
+      const headers = [...table.querySelectorAll('thead th')].filter((th) => th.querySelector('.sort-btn'));
+      headers.forEach((th) => {
+        if (!th.hasAttribute('aria-sort')) th.setAttribute('aria-sort', 'none');
+        th.querySelector('.sort-btn').addEventListener('click', () => {
+          const direction = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+          const sign = direction === 'ascending' ? 1 : -1;
+          headers.forEach((h) => h.setAttribute('aria-sort', h === th ? direction : 'none'));
+          [...table.tBodies].forEach((tbody) => {
+            const rows = [...tbody.rows].map((row) => ({ row, key: sortKey(row.cells[th.cellIndex]) }));
+            rows.sort((a, b) => {
+              if (a.key.empty || b.key.empty) return (a.key.empty ? 1 : 0) - (b.key.empty ? 1 : 0);
+              const an = a.key.num !== undefined, bn = b.key.num !== undefined;
+              if (an && bn && a.key.num !== b.key.num) return sign * (a.key.num - b.key.num);
+              if (an !== bn) return an ? -1 : 1;
+              return sign * collator.compare(a.key.text, b.key.text);
+            });
+            rows.forEach(({ row }) => tbody.appendChild(row));
+          });
+          table.dispatchEvent(new CustomEvent('b3:sort', { detail: { column: th.cellIndex, direction }, bubbles: true }));
+        });
+      });
+    });
+  }
+
+  /* Wide tables and code scroll sideways. Without a focus stop they cannot
+     be scrolled by keyboard (WCAG 2.1.1), so an overflowing box gets one. */
+  const scrollWatch = window.ResizeObserver ? new ResizeObserver((entries) => entries.forEach((e) => syncScrollBox(e.target))) : null;
+
+  function syncScrollBox(box) {
+    const overflows = box.scrollWidth > box.clientWidth + 1 || box.scrollHeight > box.clientHeight + 1;
+    if (overflows && !box.hasAttribute('tabindex')) {
+      box.tabIndex = 0;
+      box.dataset.b3Scroll = '';
+      const caption = box.matches('.table-scroll') && box.querySelector('caption');
+      if (caption && !box.hasAttribute('role') && !box.hasAttribute('aria-label')) {
+        box.setAttribute('role', 'region');
+        box.setAttribute('aria-label', caption.textContent.trim());
+      }
+    } else if (!overflows && 'b3Scroll' in box.dataset) {
+      box.removeAttribute('tabindex');
+      delete box.dataset.b3Scroll;
+    }
+  }
+
+  function initScroll(root) {
+    root.querySelectorAll('.table-scroll, pre.code-block').forEach((box) => {
+      if (!once(box)) return;
+      syncScrollBox(box);
+      scrollWatch?.observe(box);
+    });
+  }
+
+  /* --- Form validation --------------------------------------------
+     <form data-validate> — native constraints (required, type, min, max,
+     minlength, pattern), German messages that say what to do, shown in a
+     .form-error below the field (created if missing), aria-invalid +
+     aria-describedby, focus on the first problem. data-error="…" on a
+     field replaces the built-in message. Your submit handler only runs
+     when the form is valid. An optional .form-summary lists all problems. */
+  const ERROR_ICON = svg(ICONS.error);
+
+  function fieldMessage(field) {
+    const v = field.validity;
+    if (v.valid) return '';
+    if (field.dataset.error) return field.dataset.error;
+    if (v.valueMissing) {
+      if (field.type === 'checkbox') return 'Setze den Haken, um fortzufahren.';
+      if (field.type === 'radio' || field.tagName === 'SELECT') return 'Wähle eine Option aus.';
+      if (field.type === 'file') return 'Wähle eine Datei aus.';
+      return 'Fülle dieses Feld aus.';
+    }
+    if (v.typeMismatch && field.type === 'email') return 'Gib eine E-Mail-Adresse mit @ ein, z.' + NBSP + 'B. name@b3-fuerth.de.';
+    if (v.typeMismatch && field.type === 'url') return 'Gib eine vollständige Adresse ein, z.' + NBSP + 'B. https://www.b3-fuerth.de.';
+    if (v.tooShort) return 'Gib mindestens ' + field.minLength + ' Zeichen ein.';
+    if (v.tooLong) return 'Kürze die Eingabe auf höchstens ' + field.maxLength + ' Zeichen.';
+    if (v.rangeUnderflow) return 'Gib einen Wert ab ' + rangeLimit(field, field.min) + ' ein.';
+    if (v.rangeOverflow) return 'Gib einen Wert bis ' + rangeLimit(field, field.max) + ' ein.';
+    if (v.badInput || v.stepMismatch) return field.type === 'number' ? 'Gib eine Zahl ein.' : 'Prüfe die Eingabe.';
+    if (v.patternMismatch) return field.title || 'Halte das vorgegebene Format ein.';
+    return 'Prüfe die Eingabe.';
+  }
+
+  const rangeLimit = (field, value) =>
+    field.type === 'date' ? fmt.date(value) : field.type === 'number' || field.type === 'range' ? fmt.number(value) : value;
+
+  function setFieldError(field, message) {
+    const id = (field.id || (field.id = 'b3-field-' + (++uid))) + '-error';
+    let error = document.getElementById(id);
+    if (!error && !message) { field.removeAttribute('aria-invalid'); return; }
+    if (!error) {
+      error = document.createElement('span');
+      error.className = 'form-error';
+      error.id = id;
+      (field.closest('.input-unit, .search-container, .check, .switch, .radio-group, .checkbox-group, .upload-zone') || field).after(error);
+    }
+    const described = (field.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+    if (!described.includes(id)) field.setAttribute('aria-describedby', [...described, id].join(' '));
+    if (message) field.setAttribute('aria-invalid', 'true'); else field.removeAttribute('aria-invalid');
+    error.hidden = !message;
+    error.innerHTML = message ? ERROR_ICON : '';
+    if (message) error.append(message);
+  }
+
+  // One entry per field; a radio group counts once (its first button)
+  function validatable(form) {
+    const seen = new Set();
+    return [...form.elements].filter((el) => {
+      if (!el.willValidate) return false;
+      if (el.type !== 'radio') return true;
+      if (seen.has(el.name)) return false;
+      seen.add(el.name);
+      return true;
+    });
+  }
+
+  function validate(form) {
+    const invalid = [];
+    validatable(form).forEach((field) => {
+      const message = fieldMessage(field);
+      setFieldError(field, message);
+      if (message) invalid.push({ field, message });
+    });
+    const summary = form.querySelector('.form-summary');
+    if (summary) {
+      summary.hidden = invalid.length === 0;
+      summary.innerHTML = '';
+      if (invalid.length) {
+        summary.innerHTML = ERROR_ICON + '<div><span class="alert-title"></span><ul></ul></div>';
+        summary.querySelector('.alert-title').textContent =
+          invalid.length === 1 ? 'Ein Feld braucht noch deine Eingabe.' : invalid.length + ' Felder brauchen noch deine Eingabe.';
+        invalid.forEach(({ field, message }) => {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = '#' + field.id;
+          // A checkbox label is a whole sentence: there the message stands alone
+          const label = field.type === 'checkbox' || field.type === 'radio' ? '' : field.labels?.[0]?.textContent.trim();
+          a.textContent = (label ? label + ': ' : '') + message;
+          a.addEventListener('click', (e) => { e.preventDefault(); field.focus(); });
+          li.appendChild(a);
+          summary.querySelector('ul').appendChild(li);
+        });
+      }
+    }
+    if (invalid.length) {
+      invalid[0].field.focus();
+      form.dispatchEvent(new CustomEvent('b3:invalid', { detail: { fields: invalid.map((i) => i.field) }, bubbles: true }));
+    }
+    return invalid.length === 0;
+  }
+
+  function initValidation(root) {
+    root.querySelectorAll('form[data-validate]').forEach((form) => {
+      if (!once(form)) return;
+      form.noValidate = true;   // our messages instead of the browser's bubbles
+      form.addEventListener('submit', (e) => {
+        if (validate(form)) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      });
+      // Once a field is marked, it clears as soon as it is fixed
+      const recheck = (e) => {
+        const field = e.target;
+        if (!field.willValidate) return;
+        const marked = field.type === 'radio' ? form.querySelector('input[type="radio"][name="' + field.name + '"][aria-invalid="true"]') : field.getAttribute('aria-invalid') === 'true' && field;
+        if (marked && field.validity.valid) setFieldError(marked, '');
+      };
+      form.addEventListener('input', recheck);
+      form.addEventListener('change', recheck);
+      form.addEventListener('reset', () => {
+        validatable(form).forEach((field) => setFieldError(field, ''));
+        const summary = form.querySelector('.form-summary');
+        if (summary) summary.hidden = true;
       });
     });
   }
@@ -367,7 +650,11 @@
     initToggles(root);
     initMenus(root);
     initCopy(root);
+    initValidation(root);   // before other submit handlers: they only see valid forms
     initForms(root);
+    initExercises(root);
+    initSort(root);
+    initScroll(root);
     initQuiz(root);
   }
 
@@ -376,7 +663,7 @@
     document.documentElement.setAttribute('data-theme', resolveTheme(getTheme()));
   }
 
-  window.B3 = { init, toast, confirm: confirmDialog, setTheme, getTheme, fmt };
+  window.B3 = { init, toast, confirm: confirmDialog, setTheme, getTheme, validate, setFieldError, parseNumber, fmt };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => init());
   else init();
