@@ -283,8 +283,8 @@ window.APPS = [
     kind: 'Web-App',
     audience: ['student', 'teacher'],
     maturity: 1.9,
-    summary: 'Einen Text stufenlos verdichten: vom Original bis zu einem einzigen Wort.',
-    description: 'Ein Artikel, ein Bericht oder eigene Notizen lassen sich in zehn Stufen lesen, vom Original bis „Ein Wort“, jede von einer KI direkt aus dem Original geschrieben. Ein Drehregler oder eine Wischgeste wechselt die Stufe; je kürzer der Text, desto größer die Schrift. Jeder Absatz behält seine Farbe bis in die Stichpunkte, weggelassene Sätze treten zurück, und die Leiter-Ansicht zeigt alle Stufen nebeneinander. Rechnen kann ein lokales Ollama, der Browser selbst oder die Groq-Cloud mit eigenem Schlüssel.'
+    summary: 'Lies einen Text quer – durch seine Zusammenfassungen: zehn Stufen vom Original bis zu einem Wort, du wählst die passende.',
+    description: 'Statt einen langen Text nur zu überfliegen, liest du ihn quer: durch seine Zusammenfassungen. Aus einem Artikel, einem Bericht oder eigenen Notizen schreibt eine KI neun immer kürzere Fassungen bis hinunter zu „Ein Wort“, jede eine Zusammenfassung des Originals selbst, nie einer anderen Zusammenfassung. So wählst du die Stufe, die zu diesem Text und zu dir passt, und wechselst jederzeit per Drehregler oder Wischgeste; je kürzer der Text, desto größer die Schrift. Die Stufen sind miteinander verknüpft: Jeder Absatz behält seine Farbe bis in die Stichpunkte, zeigst du auf einen Satz, siehst du, woher er stammt oder was aus ihm wurde, und die Leiter-Ansicht zeigt alle Stufen nebeneinander. Rechnen kann ein lokales Ollama, der Browser selbst oder die Groq-Cloud mit eigenem Schlüssel.'
   },
   {
     id: 'dual-llm',

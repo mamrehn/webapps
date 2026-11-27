@@ -180,16 +180,22 @@ window.PICTOGRAMS = {
     <circle class="muted" cx="24" cy="32" r="7"/>
     <path class="blue" d="M24 25a7 7 0 0 1 6.66 4.84"/>`,
 
-  // A text zoomed out: paragraphs, then one bullet each, then one word;
-  // every paragraph keeps its colour
+  // A text zoomed out: the original, its summary, one word – top-aligned,
+  // so the length shrinks step by step; each paragraph keeps its colour
+  // and is linked to the sentence it became
   zoomout: `
-    <rect class="paper" x="3" y="5" width="16" height="38" rx="2"/>
-    <path class="blue" d="M6 10h10M6 14h10M6 18h7"/>
-    <path class="orange" d="M6 25h10M6 29h10M6 33h10M6 37h5"/>
-    <rect class="paper" x="22" y="13" width="12" height="22" rx="2"/>
-    <path class="blue" d="M25 20h6"/>
-    <path class="orange" d="M25 28h6"/>
-    <rect class="tint blue" x="37" y="19" width="8" height="10" rx="2"/>`,
+    <rect class="paper" x="3" y="5" width="13" height="38" rx="2"/>
+    <path class="blue" d="M6 10h7M6 14h7M6 18h4"/>
+    <path class="orange" d="M6 25h7M6 29h7M6 33h7M6 37h3"/>
+    <rect class="paper" x="21" y="5" width="11" height="20" rx="2"/>
+    <path class="blue" d="M24 11h5"/>
+    <path class="orange" d="M24 19h5"/>
+    <g class="dotted">
+      <path class="blue" d="M16 14 21 11"/>
+      <path class="orange" d="M16 30 21 19"/>
+    </g>
+    <rect class="paper" x="37" y="5" width="8" height="9" rx="2"/>
+    <path d="M39.5 9.5h3"/>`,
 
   // The NPC answers, the game master checks before the learner sees it
   'dual-llm': `
