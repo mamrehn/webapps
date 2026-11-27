@@ -117,7 +117,7 @@ window.APPS = [
     maturity: 4.0,
     url: 'https://github.com/B3-AWP/b3_enhance_mebis',
     summary: 'Kursinhalte als Markdown in git pflegen und mit mebis in beide Richtungen abgleichen.',
-    description: 'Kursinhalte liegen versioniert in git in einem lokalen Kursordner, unterrichtet wird auf der ByCS-Lernplattform (Moodle 5.x) – und dort manchmal auch schnell nachgebessert. Du schreibst Markdown, die Werkzeuge erzeugen daraus HTML-Fragmente, und ein Userscript im Browser hält beide Seiten synchron: Lokale Änderungen landen in den Aktivitäten, Änderungen in mebis fließen zurück ins Markdown, und wo sich beides geändert hat, fragt es nach – mit einem Diff vor jedem Schreiben. Außerdem druckt es die Quizabgaben einer Klasse samt Note direkt aus mebis („Ausdruck“), als PDF für alle oder eines pro Person. Mit dem HedgeDoc-Helfer sichert es die Mitschriften einer Klasse als Seiten ihres mebis-Buchs.'
+    description: 'Kursinhalte liegen versioniert in git in einem lokalen Kursordner, unterrichtet wird auf der ByCS-Lernplattform (Moodle 5.x) – und dort manchmal auch schnell nachgebessert. Du schreibst Markdown, die Werkzeuge erzeugen daraus HTML-Fragmente, und ein Userscript im Browser hält beide Seiten synchron: Lokale Änderungen landen in den Aktivitäten, Änderungen in mebis fließen zurück ins Markdown, und wo sich beides geändert hat, fragt es nach – mit einem Diff vor jedem Schreiben. Außerdem zeigt es in der Auswertung eines Tests den Notenspiegel nach IHK-Schlüssel und druckt die Quizabgaben einer Klasse samt Note direkt aus mebis („Ausdruck“), als PDF für alle oder eines pro Person. Mit dem HedgeDoc-Helfer sichert es die Mitschriften einer Klasse als Seiten ihres mebis-Buchs.'
   },
   {
     id: 'mebis-quiz-pdf',
@@ -199,6 +199,10 @@ window.APPS = [
     maturity: 5,
     compact: true,
     url: 'https://mamrehn.github.io/notenrechner/',
+    includedIn: {
+      id: 'mebis-sync',
+      note: 'Der Teil für Lehrkräfte steckt auch im Userscript von mebis-Sync: Die Karte „Notenspiegel“ in der Auswertung eines Tests rechnet mit dem IHK-Schlüssel, zeigt Notenspiegel und Statistik und holt die Punkte direkt aus mebis. Für Lernende und Rechnungen ohne mebis bleibt der eigenständige Notenrechner.'
+    },
     summary: 'Der IHK-Notenschlüssel für jede Höchstpunktzahl: Notengrenzen, Note und Dezimalnote zu jeder Punktzahl – auch aus mebis.',
     description: 'Rechnet den 100-Punkte-Schlüssel der IHK (§ 24 der Musterprüfungsordnung) auf jede Höchstpunktzahl um. Die Tabelle zeigt für jede Note den Punkt- und Prozentbereich, wahlweise in halben oder ganzen Punkten oder auf 0,01 genau wie in mebis; Zusatzpunkte verlängern nur „sehr gut“ nach oben. Zu einer erreichten Punktzahl, auch mit Nachkommastellen, nennt die Seite Note, Prozent und Dezimalnote, ohne Ampelfarben. Das Ergebnis lässt sich als Text kopieren, als Link teilen oder mit dem Titel der Prüfung ausdrucken. Für Lehrkräfte: „Punkte zusammenzählen“ addiert die Punkte je Aufgabe für jede Person, meldet fehlende Aufgaben und unmögliche Werte und zeigt Summe und Note. „Klasse auswerten“ nimmt eine Liste von Punkten ohne Namen, etwa direkt aus Excel, zeigt Notenspiegel und Durchschnitt und gibt die Noten im selben Layout zurück. Alles läuft im Browser, nichts wird hochgeladen.'
   },
