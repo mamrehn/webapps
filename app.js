@@ -292,19 +292,26 @@
 
   function render() {
     const shown = apps.filter(matches).sort(SORTS[state.sort]);
-    const main = shown.filter((app) => !app.compact);
-    const small = shown.filter((app) => app.compact);
-    const [mainRows, smallRows] = $('appTable').tBodies;
+    // Apps whose whole feature set is also part of another app come last
+    const standalone = shown.filter((app) => app.includedIn?.whole);
+    const rest = shown.filter((app) => !app.includedIn?.whole);
+    const main = rest.filter((app) => !app.compact);
+    const small = rest.filter((app) => app.compact);
+    const [mainRows, smallRows, standaloneRows] = $('appTable').tBodies;
 
     $('appGrid').replaceChildren(...main.map((app) => renderCard(app, 'h3')));
     $('smallGrid').replaceChildren(...small.map((app) => renderCard(app, 'h4')));
+    $('standaloneGrid').replaceChildren(...standalone.map((app) => renderCard(app, 'h4')));
     mainRows.replaceChildren(...main.map(renderRow));
     smallRows.replaceChildren(...(small.length ? [groupRow('Kleine Werkzeuge'), ...small.map(renderRow)] : []));
+    standaloneRows.replaceChildren(...(standalone.length
+      ? [groupRow('Eigenständige Fassungen'), ...standalone.map(renderRow)] : []));
 
     const empty = shown.length === 0;
     const cards = state.view === 'cards';
     $('appGrid').hidden = !cards || main.length === 0;
     $('smallGroup').hidden = !cards || small.length === 0;
+    $('standaloneGroup').hidden = !cards || standalone.length === 0;
     $('appTableCard').hidden = empty || cards;
     $('noResults').hidden = !empty;
     $('resultCount').textContent = shown.length === apps.length
