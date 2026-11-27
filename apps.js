@@ -5,8 +5,8 @@
    maturity  1–5, decimals allowed (4.5 = level 4, halfway to 5)
    compact   true for deliberately small tools: listed as „Kleine Werkzeuge“
    url       omit for apps that are not published yet
-   install   direct install link (userscript), only where it works on its
-             own – not for mebis-Sync, which also needs its Python part
+   install   direct install link (userscript); installNote says what else
+             it needs (mebis-Sync's sync needs its Python part)
    installNote  what installing needs, shown under „Details“
    includedIn   { id, note, original }: the app is also part of another
              app (by id); the tile names it, note says under „Details“ what
@@ -119,6 +119,8 @@ window.APPS = [
     audience: ['teacher'],
     maturity: 4.0,
     url: 'https://github.com/B3-AWP/b3_enhance_mebis',
+    install: 'https://github.com/B3-AWP/b3_enhance_mebis/raw/refs/heads/main/sync/mebis-git-sync.user.js',
+    installNote: 'Mit Violentmonkey oder Tampermonkey, angemeldet bei GitHub (privates Repository). Notenspiegel und Ausdruck laufen allein im Browser; für den Abgleich mit dem Kursordner braucht es zusätzlich die Python-Werkzeuge (serve.py).',
     summary: 'Kursinhalte als Markdown in git pflegen und mit mebis in beide Richtungen abgleichen.',
     description: 'Kursinhalte liegen versioniert in git in einem lokalen Kursordner, unterrichtet wird auf der ByCS-Lernplattform (Moodle 5.x) – und dort manchmal auch schnell nachgebessert. Du schreibst Markdown, die Werkzeuge erzeugen daraus HTML-Fragmente, und ein Userscript im Browser hält beide Seiten synchron: Lokale Änderungen landen in den Aktivitäten, Änderungen in mebis fließen zurück ins Markdown, und wo sich beides geändert hat, fragt es nach – mit einem Diff vor jedem Schreiben. Außerdem zeigt es in der Auswertung eines Tests den Notenspiegel nach IHK-Schlüssel und druckt die Quizabgaben einer Klasse samt Note direkt aus mebis („Ausdruck“), als PDF für alle oder eines pro Person. Mit dem HedgeDoc-Helfer sichert es die Mitschriften einer Klasse als Seiten ihres mebis-Buchs.'
   },
