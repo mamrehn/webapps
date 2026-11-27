@@ -199,7 +199,7 @@
       link.append(el('span', 'visually-hidden', `: ${app.title} (neues Fenster)`));
       footer.append(link);
     } else {
-      footer.append(el('span', 'app-card-note', 'Noch nicht veröffentlicht'));
+      footer.append(el('span', 'app-card-note', 'Noch nicht veröffentlicht – bei Interesse frag den Autor'));
     }
 
     card.append(body, footer);
