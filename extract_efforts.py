@@ -41,16 +41,15 @@ APP_SOURCES = {
     "styleguide": ["b3_it_styleguide_for_webapps"],
     "netzwerkdose": [("b3_3D_objects", "ethernet_cabeling", "netzwerkdose")],
     "zeugnis": ["zeugnis"],
-    "vm": [
-        "b3_vm_download",
-        "b3_vm_config",  # builds the VM that the page offers for download
-    ],
+    "vm": ["b3_vm_download"],
+    "vm-config": ["b3_vm_config"],  # builds the VM that "vm" offers
     "dashboard": ["dashboard"],
     "mebis-sync": ["b3_enhance_mebis"],
     "mebis-quiz-pdf": ["b3_print_mebis_quiz_results"],
     "webuntis-helfer": [("b3_violentmonkey_webuntis", "webuntis-lehrstoff-helper*", "webuntis-helper*")],
     "webuntis-raeume": [("b3_violentmonkey_webuntis", "webuntis-room-labels*")],
     "hedgedoc-helfer": [("b3_violentmonkey_webuntis", "hedgedoc-helper*")],
+    "oncoo-sortierer": ["Oncoo-KI-Karten-Sortierer"],
     "subnetting": ["b3_ipv4_subnetting"],
     "berufsschulpflicht": ["b3_rel_eth_pr"],
     "notenrechner": ["notenrechner"],
@@ -58,6 +57,7 @@ APP_SOURCES = {
     "work-tracker": ["work_tracker"],
     "timers": ["timers"],
     "background-removal-scaler": ["background-removal-scaler"],
+    "zoomout": ["zoomout"],
     "dual-llm": ["b3_finetuned_roleplay_llm"],
     "coode-vibes": ["b3_coode_vibes"],
 }

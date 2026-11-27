@@ -180,6 +180,17 @@ window.PICTOGRAMS = {
     <circle class="muted" cx="24" cy="32" r="7"/>
     <path class="blue" d="M24 25a7 7 0 0 1 6.66 4.84"/>`,
 
+  // A text zoomed out: paragraphs, then one bullet each, then one word;
+  // every paragraph keeps its colour
+  zoomout: `
+    <rect class="paper" x="3" y="5" width="16" height="38" rx="2"/>
+    <path class="blue" d="M6 10h10M6 14h10M6 18h7"/>
+    <path class="orange" d="M6 25h10M6 29h10M6 33h10M6 37h5"/>
+    <rect class="paper" x="22" y="13" width="12" height="22" rx="2"/>
+    <path class="blue" d="M25 20h6"/>
+    <path class="orange" d="M25 28h6"/>
+    <rect class="tint blue" x="37" y="19" width="8" height="10" rx="2"/>`,
+
   // The NPC answers, the game master checks before the learner sees it
   'dual-llm': `
     <path class="paper magenta" d="M3 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-4 4v-4a2 2 0 0 1-2-2z"/>
@@ -209,6 +220,43 @@ window.PICTOGRAMS = {
     <g class="tint orange">
       <rect x="10" y="26" width="7" height="5" rx="1"/><rect x="20.5" y="26" width="7" height="5" rx="1"/><rect x="31" y="26" width="7" height="5" rx="1"/>
       <rect x="10" y="34" width="7" height="5" rx="1"/><rect x="20.5" y="34" width="7" height="5" rx="1"/><rect x="31" y="34" width="7" height="5" rx="1"/>
+    </g>`,
+
+  // Loose cards from the class, sorted by the AI into columns under headings
+  'oncoo-sortierer': `
+    <g class="muted">
+      <rect class="paper" x="4" y="7" width="11" height="7" rx="1" transform="rotate(-12 9.5 10.5)"/>
+      <rect class="paper" x="6" y="20" width="11" height="7" rx="1" transform="rotate(9 11.5 23.5)"/>
+      <rect class="paper" x="3" y="33" width="11" height="7" rx="1" transform="rotate(-6 8.5 36.5)"/>
+    </g>
+    <path d="M18 24h4m-2-2 2 2-2 2"/>
+    <g class="blue">
+      <rect class="solid" x="25" y="5" width="9" height="5" rx="1"/>
+      <rect class="paper" x="25" y="14" width="9" height="6" rx="1"/>
+      <rect class="paper" x="25" y="23" width="9" height="6" rx="1"/>
+      <rect class="paper" x="25" y="32" width="9" height="6" rx="1"/>
+    </g>
+    <g class="orange">
+      <rect class="solid" x="36" y="5" width="9" height="5" rx="1"/>
+      <rect class="paper" x="36" y="14" width="9" height="6" rx="1"/>
+      <rect class="paper" x="36" y="23" width="9" height="6" rx="1"/>
+    </g>`,
+
+  // A script builds the machine and keeps it up to date
+  'vm-config': `
+    <rect class="paper" x="4" y="4" width="18" height="22" rx="2"/>
+    <path class="blue" d="M8 10l3 2.5L8 15M13 15h5"/>
+    <path class="muted" d="M8 20h10"/>
+    <path class="blue" d="M13 26v6h6m-3-3 3 3-3 3"/>
+    <rect class="paper" x="22" y="22" width="22" height="21" rx="2"/>
+    <path d="M22 27h22"/>
+    <g class="tint orange">
+      <rect x="26" y="30" width="6" height="4" rx="1"/><rect x="34" y="30" width="6" height="4" rx="1"/>
+      <rect x="26" y="36" width="6" height="4" rx="1"/><rect x="34" y="36" width="6" height="4" rx="1"/>
+    </g>
+    <g class="teal">
+      <path d="M43 12a8 8 0 1 1-2.34-5.66"/>
+      <path d="M41 3v4h-4"/>
     </g>`,
 
   // Halving the address space: /24 → /25 → /26

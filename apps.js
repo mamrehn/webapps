@@ -170,6 +170,28 @@ window.APPS = [
     description: 'Schreibt eine Klasse mit einem gemeinsamen Konto in HedgeDoc (ip-generation.de), kann HedgeDoc die Lernenden nicht unterscheiden. Mit diesem Userscript sieht die Lehrkraft es trotzdem; die Lernenden installieren nichts. Jede Verbindung wird zu einer Person mit eigener Farbe, benannt per Klick oder über „!ich Vorname“ in einer eigenen Zeile. Jede Aktion lässt sich auch später zurücknehmen und wiederherstellen, ohne dass verloren geht, was andere seitdem geschrieben haben; haben andere im selben Text weitergeschrieben, zeigt eine Vorschau beide Möglichkeiten. Einzelne lassen sich für Sekunden oder länger sperren, die ganze Klasse lässt sich anhalten, bis du sie freigibst. Geschützt werden fremder Text, gesperrte Adressen wie giphy.com, große Einfügungen und Schimpfwörter. Bilder bleiben erlaubt und stehen mit Vorschau in einer eigenen Liste, auf Wunsch erst nach deiner Freigabe. Neue Knöpfe in der Werkzeugleiste des Editors fügen nummerierte Aufgaben, Abschnitte je Name oder Gruppe, Tabellen, Kästen, aufklappbare Lösungen und eigene Vorlagen ein. Auf Wunsch arbeitet es mit serve.py aus mebis-Sync zusammen: Die Mitschrift einer Stunde wird dann zu einer Seite im mebis-Buch der Klasse, auf Wunsch automatisch, sobald niemand mehr tippt. Ohne diese Anbindung bleibt alles im Browser der Lehrkraft.'
   },
   {
+    id: 'oncoo-sortierer',
+    title: 'Oncoo KI-Karten-Sortierer',
+    kind: 'Userscript',
+    audience: ['teacher'],
+    maturity: 3.2,
+    url: 'https://github.com/mamrehn/Oncoo-KI-Karten-Sortierer',
+    install: 'https://github.com/mamrehn/Oncoo-KI-Karten-Sortierer/raw/refs/heads/main/oncoo_cards_sort.user.js',
+    installNote: 'Mit Tampermonkey in Chrome oder Edge (WebGPU für die KI im Browser), angemeldet bei GitHub (privates Repository). Wahlweise rechnet ein lokales Ollama.',
+    summary: 'Ordnet die Karten einer Oncoo-Kartenabfrage per KI zu Gruppen – wie an einer Pinnwand, schon während die Klasse noch schreibt.',
+    description: 'Bei einer Kartenabfrage in Oncoo gruppiert eine KI die Karten der Klasse thematisch: je Gruppe eine Spalte unter einer echten Oncoo-Überschrift, gespeichert in Oncoo und damit auch im Beamer-Bild und im PNG-Export zu sehen. Die KI läuft im Browser (Gemma 4, einmal geladen und dann gespeichert) oder über ein lokales Ollama; nichts geht in eine Cloud. Schon während die Klasse schreibt, sortiert sie im Hintergrund vor, sodass der Klick auf „Karten sortieren“ nur noch Sekunden dauert. Die Fragestellung der Abfrage und eigene Kategorien lenken die Gruppen, fast gleiche Karten landen nebeneinander, und „Rückgängig“ nimmt die letzte Sortierung samt neuer Überschriften zurück.'
+  },
+  {
+    id: 'vm-config',
+    title: 'B3 VM Bauanleitung',
+    kind: 'Bash-Skripte',
+    audience: ['teacher'],
+    maturity: 4.1,
+    url: 'https://github.com/B3-AWP/vm_config',
+    summary: 'Baut, aktualisiert und verpackt die Unterrichts-VM für die Lernenden – vom Host aus, vollautomatisch.',
+    description: 'Alle Befehle, aus denen die B3 Virtuelle Maschine entsteht, mit Erklärungen: Lubuntu aufsetzen, verschlanken, für die Auslieferung vorbereiten und als stärker komprimierte .ova exportieren. Ein Update läuft vom Host aus ohne Eingriff in der VM: Snapshot, Systempakete, Kursmaterial und Container, auf Wunsch gleich bis zur neuen .ova. In der VM selbst aktualisieren sich Kursmaterial und System nach jeder Anmeldung im Hintergrund, ohne Passwortabfragen. Version und Hintergrundbild jeder Ausgabe kommen aus einer Datei, Messungen zu den Entscheidungen liegen bei.'
+  },
+  {
     id: 'subnetting',
     title: 'B3 IPv4 Subnet Rechner',
     kind: 'Web-App',
@@ -249,6 +271,15 @@ window.APPS = [
     url: 'https://mamrehn.github.io/background-removal-scaler/',
     summary: 'Überträgt den Freisteller eines Online-Dienstes auf dein Originalfoto in voller Auflösung.',
     description: 'Im Internet entfernen viele Dienste den Hintergrund eines Fotos mit einem Klick – liefern das Ergebnis aber oft nur in verkleinerter Auflösung. Diese App holt die volle Auflösung zurück: Du legst dein Originalfoto und den kleinen Freisteller ab, sie überträgt dessen Transparenz auf das Original und speichert ein verlustfreies PNG. Die Kanten schmiegen sich dabei an die Konturen des Fotos an, die Deckkraft des Hintergrunds ist einstellbar, und auf Wunsch entsteht ein JPEG, WebP oder AVIF vor einer Farbe deiner Wahl. Alles läuft im Browser, kein Bild wird hochgeladen. Ein Python-Skript liefert auf der Kommandozeile pixelgenau dasselbe Ergebnis.'
+  },
+  {
+    id: 'zoomout',
+    title: 'ZoomOut',
+    kind: 'Web-App',
+    audience: ['student', 'teacher'],
+    maturity: 1.9,
+    summary: 'Einen Text stufenlos verdichten: vom Original bis zu einem einzigen Wort.',
+    description: 'Ein Artikel, ein Bericht oder eigene Notizen lassen sich in zehn Stufen lesen, vom Original bis „Ein Wort“, jede von einer KI direkt aus dem Original geschrieben. Ein Drehregler oder eine Wischgeste wechselt die Stufe; je kürzer der Text, desto größer die Schrift. Jeder Absatz behält seine Farbe bis in die Stichpunkte, weggelassene Sätze treten zurück, und die Leiter-Ansicht zeigt alle Stufen nebeneinander. Rechnen kann ein lokales Ollama, der Browser selbst oder die Groq-Cloud mit eigenem Schlüssel.'
   },
   {
     id: 'dual-llm',

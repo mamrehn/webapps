@@ -56,10 +56,18 @@ window.EFFORTS = {
       "last": "2026-07-26"
     },
     "vm": {
-      "hours": 12.1,
-      "sessions": 27,
-      "days": 21,
-      "commits": 48,
+      "hours": 2.8,
+      "sessions": 6,
+      "days": 6,
+      "commits": 14,
+      "first": "2025-09-30",
+      "last": "2026-11-26"
+    },
+    "vm-config": {
+      "hours": 9.3,
+      "sessions": 21,
+      "days": 17,
+      "commits": 34,
       "first": "2024-11-20",
       "last": "2026-11-27"
     },
@@ -110,6 +118,14 @@ window.EFFORTS = {
       "commits": 9,
       "first": "2026-11-09",
       "last": "2026-11-25"
+    },
+    "oncoo-sortierer": {
+      "hours": 4.48,
+      "sessions": 6,
+      "days": 4,
+      "commits": 16,
+      "first": "2025-09-04",
+      "last": "2026-11-21"
     },
     "subnetting": {
       "hours": 2.58,
@@ -166,6 +182,14 @@ window.EFFORTS = {
       "commits": 2,
       "first": "2026-11-05",
       "last": "2026-11-05"
+    },
+    "zoomout": {
+      "hours": 1.97,
+      "sessions": 5,
+      "days": 3,
+      "commits": 10,
+      "first": "2026-05-07",
+      "last": "2026-11-21"
     },
     "dual-llm": {
       "hours": 21.8,
