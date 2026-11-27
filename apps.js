@@ -211,8 +211,8 @@ window.APPS = [
     maturity: 4,
     compact: true,
     url: 'https://github.com/mamrehn/work_tracker',
-    summary: 'Schätzt die Arbeitszeit pro Repository aus der Git-Historie.',
-    description: 'Python-Tool zur Analyse von Git-Commit-Historien und Schätzung der Arbeitszeit pro Repository. Erkennt automatisch Arbeitsstreaks und unterstützt Datums- und Benutzerfilterung.'
+    summary: 'Schätzt die Arbeitszeit pro Repository aus der Git-Historie und verkleinert auf Wunsch die .git-Ordner.',
+    description: 'Python-Tool zur Analyse von Git-Commit-Historien und Schätzung der Arbeitszeit pro Repository. Erkennt automatisch Arbeitsstreaks und unterstützt Datums- und Benutzerfilterung. Kann außerdem die .git-Ordner aller Repositories eines Ordners verkleinern; ein Probelauf zeigt vorher, wie viel Platz frei wird.'
   },
   {
     id: 'timers',
