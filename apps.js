@@ -8,10 +8,10 @@
    install   direct install link (userscript), only where it works on its
              own – not for mebis-Sync, which also needs its Python part
    installNote  what installing needs, shown under „Details“
-   includedIn   { id, note, whole }: the app is also part of another app
-             (by id); the tile names it, note says under „Details“ what
-             that means. whole: true if all it does is in the other app –
-             then it is listed under „Eigenständige Fassungen“
+   includedIn   { id, note, original }: the app is also part of another
+             app (by id); the tile names it, note says under „Details“ what
+             that means. original: true lists it under „Eigenständige
+             Original-Fassungen“ (it came first, the other app took it over)
    summary   one short sentence shown on the tile; omit if the
              description is already that short
    description  the full text, shown under „Details“
@@ -106,7 +106,7 @@ window.APPS = [
     url: 'https://mamrehn.github.io/dashboard/',
     includedIn: {
       id: 'webuntis-helfer',
-      whole: true,
+      original: true,
       note: 'Auch im Userscript WeBuntis enthalten, als Prüfungs-Dashboard mit Restzeit und Nachteilsausgleich aus WebUntis. Die eigenständige Web-App läuft weiterhin ohne Installation im Browser.'
     },
     summary: 'Zentraler Überblick für Lehrkräfte während einer Prüfung.',
@@ -131,7 +131,7 @@ window.APPS = [
     url: 'https://github.com/B3-AWP/print_mebis_quiz_results',
     includedIn: {
       id: 'mebis-sync',
-      whole: true,
+      original: true,
       note: 'Inzwischen im Userscript von mebis-Sync enthalten: „Ausdruck“ auf der Notenspiegel-Karte druckt die Abgaben direkt aus mebis, ohne ZIP-Export und ohne Python. Das eigenständige Skript ist daher normalerweise nicht mehr nötig.'
     },
     summary: 'Macht aus mebis-Quizabgaben druckfertige PDFs mit Note nach IHK-Schlüssel.',
@@ -227,6 +227,7 @@ window.APPS = [
     url: 'https://mamrehn.github.io/notenrechner/',
     includedIn: {
       id: 'mebis-sync',
+      original: true,
       note: 'Der Teil für Lehrkräfte steckt auch im Userscript von mebis-Sync: Die Karte „Notenspiegel“ in der Auswertung eines Tests rechnet mit dem IHK-Schlüssel, zeigt Notenspiegel und Statistik und holt die Punkte direkt aus mebis. Für Lernende und Rechnungen ohne mebis bleibt der eigenständige Notenrechner.'
     },
     summary: 'Der IHK-Notenschlüssel für jede Höchstpunktzahl: Notengrenzen, Note und Dezimalnote zu jeder Punktzahl – auch aus mebis.',

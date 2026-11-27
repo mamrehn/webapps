@@ -292,9 +292,9 @@
 
   function render() {
     const shown = apps.filter(matches).sort(SORTS[state.sort]);
-    // Apps whose whole feature set is also part of another app come last
-    const standalone = shown.filter((app) => app.includedIn?.whole);
-    const rest = shown.filter((app) => !app.includedIn?.whole);
+    // Originals whose features another app took over come last
+    const standalone = shown.filter((app) => app.includedIn?.original);
+    const rest = shown.filter((app) => !app.includedIn?.original);
     const main = rest.filter((app) => !app.compact);
     const small = rest.filter((app) => app.compact);
     const [mainRows, smallRows, standaloneRows] = $('appTable').tBodies;
@@ -305,7 +305,7 @@
     mainRows.replaceChildren(...main.map(renderRow));
     smallRows.replaceChildren(...(small.length ? [groupRow('Kleine Werkzeuge'), ...small.map(renderRow)] : []));
     standaloneRows.replaceChildren(...(standalone.length
-      ? [groupRow('Eigenständige Fassungen'), ...standalone.map(renderRow)] : []));
+      ? [groupRow('Eigenständige Original-Fassungen'), ...standalone.map(renderRow)] : []));
 
     const empty = shown.length === 0;
     const cards = state.view === 'cards';
