@@ -8,6 +8,8 @@
    install   direct install link (userscript), only where it works on its
              own – not for mebis-Sync, which also needs its Python part
    installNote  what installing needs, shown under „Details“
+   includedIn   { id, note }: the app is also part of another app (by id);
+             the tile names it, note says under „Details“ what that means
    summary   one short sentence shown on the tile; omit if the
              description is already that short
    description  the full text, shown under „Details“
@@ -100,6 +102,10 @@ window.APPS = [
     audience: ['teacher'],
     maturity: 5,
     url: 'https://mamrehn.github.io/dashboard/',
+    includedIn: {
+      id: 'webuntis-helfer',
+      note: 'Auch im Userscript WeBuntis enthalten, als Prüfungs-Dashboard mit Restzeit und Nachteilsausgleich aus WebUntis. Die eigenständige Web-App läuft weiterhin ohne Installation im Browser.'
+    },
     summary: 'Zentraler Überblick für Lehrkräfte während einer Prüfung.',
     description: 'Ein zentrales Dashboard für Lehrkräfte zum Überblick für die Schülerinnen und Schüler während einer Prüfung.'
   },
@@ -111,7 +117,7 @@ window.APPS = [
     maturity: 4.0,
     url: 'https://github.com/B3-AWP/b3_enhance_mebis',
     summary: 'Kursinhalte als Markdown in git pflegen und mit mebis in beide Richtungen abgleichen.',
-    description: 'Kursinhalte liegen versioniert in git in einem lokalen Kursordner, unterrichtet wird auf der ByCS-Lernplattform (Moodle 5.x) – und dort manchmal auch schnell nachgebessert. Du schreibst Markdown, die Werkzeuge erzeugen daraus HTML-Fragmente, und ein Userscript im Browser hält beide Seiten synchron: Lokale Änderungen landen in den Aktivitäten, Änderungen in mebis fließen zurück ins Markdown, und wo sich beides geändert hat, fragt es nach – mit einem Diff vor jedem Schreiben.'
+    description: 'Kursinhalte liegen versioniert in git in einem lokalen Kursordner, unterrichtet wird auf der ByCS-Lernplattform (Moodle 5.x) – und dort manchmal auch schnell nachgebessert. Du schreibst Markdown, die Werkzeuge erzeugen daraus HTML-Fragmente, und ein Userscript im Browser hält beide Seiten synchron: Lokale Änderungen landen in den Aktivitäten, Änderungen in mebis fließen zurück ins Markdown, und wo sich beides geändert hat, fragt es nach – mit einem Diff vor jedem Schreiben. Außerdem druckt es die Quizabgaben einer Klasse samt Note direkt aus mebis („Ausdruck“), als PDF für alle oder eines pro Person.'
   },
   {
     id: 'mebis-quiz-pdf',
@@ -120,6 +126,10 @@ window.APPS = [
     audience: ['teacher'],
     maturity: 4.0,
     url: 'https://github.com/B3-AWP/print_mebis_quiz_results',
+    includedIn: {
+      id: 'mebis-sync',
+      note: 'Inzwischen im Userscript von mebis-Sync enthalten: „Ausdruck“ auf der Notenspiegel-Karte druckt die Abgaben direkt aus mebis, ohne ZIP-Export und ohne Python. Das eigenständige Skript ist daher normalerweise nicht mehr nötig.'
+    },
     summary: 'Macht aus mebis-Quizabgaben druckfertige PDFs mit Note nach IHK-Schlüssel.',
     description: 'Wandelt einen mebis-ZIP-Export mit Quiz-Abgaben (Abgabe*.html) in druckfertige PDFs um: zwei A4-Seiten pro Querformat-Blatt, Notenkasten nach IHK-Schlüssel und Punkteliste zum Einfügen in Excel.'
   },

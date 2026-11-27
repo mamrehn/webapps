@@ -23,6 +23,8 @@
   const effortOf = (app) => effortData.apps[app.id];
   const levelOf = (app) => levels[Math.min(5, Math.max(1, Math.floor(app.maturity))) - 1];
   const isGitHub = (url) => url.startsWith('https://github.com/');
+  // The app this one is also part of (apps.js includedIn), if any
+  const hostOf = (app) => app.includedIn && apps.find((a) => a.id === app.includedIn.id);
 
   /* --- German formats ------------------------------------------- */
   const number = (n, digits) => n.toLocaleString('de-DE', { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -119,6 +121,8 @@
     const tags = el('div', 'app-card-tags');
     app.audience.forEach((a) => tags.append(audienceBadge(a)));
     if (!app.url) tags.append(el('span', 'badge tag', 'In Entwicklung'));
+    const host = hostOf(app);
+    if (host) tags.append(el('span', 'badge tag', `Auch in ${host.title}`));
 
     const desc = el('p', 'app-card-desc', app.description);
     desc.id = `app-${app.id}-desc`;
@@ -140,6 +144,7 @@
       explainEffort(el('dt', '', 'Entwicklungszeit')),
       el('dd', '', effort ? `${formatHours(effort.hours)} in ${sessionsText(effort.sessions)}` : 'keine Daten'));
     if (app.installNote) facts.append(el('dt', '', 'Installation'), el('dd', '', app.installNote));
+    if (host) facts.append(el('dt', '', `Enthalten in ${host.title}`), el('dd', '', app.includedIn.note));
 
     body.append(head, tags, ...(summary ? [summary] : []), desc, maturity, facts);
 
@@ -210,6 +215,8 @@
     } else {
       text.append(app.title, ' ', el('span', 'badge tag', 'In Entwicklung'));
     }
+    const host = hostOf(app);
+    if (host) text.append(' ', el('span', 'badge tag', `Auch in ${host.title}`));
     label.append(text);
     name.append(label);
 
