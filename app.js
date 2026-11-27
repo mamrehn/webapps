@@ -25,6 +25,20 @@
   const isGitHub = (url) => url.startsWith('https://github.com/');
   // The app this one is also part of (apps.js includedIn), if any
   const hostOf = (app) => app.includedIn && apps.find((a) => a.id === app.includedIn.id);
+  const cardId = (app) => `app-${app.id}`;
+
+  // „Auch in …“: a link to the other app's tile, which opens its details
+  function hostLink(host) {
+    const link = el('a', 'badge tag app-host-link', `Auch als Funktion in ${host.title} enthalten`);
+    link.href = `#${cardId(host)}`;
+    link.title = `${host.title} mit Details zeigen`;
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      history.replaceState(null, '', link.hash);
+      showApp(host.id);
+    });
+    return link;
+  }
 
   /* --- German formats ------------------------------------------- */
   const number = (n, digits) => n.toLocaleString('de-DE', { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -106,6 +120,7 @@
     const titleId = `app-${app.id}-title`;
 
     const card = el('article', 'card app-card');
+    card.id = cardId(app);
     card.setAttribute('aria-labelledby', titleId);
     const body = el('div', 'app-card-body');
 
@@ -122,7 +137,7 @@
     app.audience.forEach((a) => tags.append(audienceBadge(a)));
     if (!app.url) tags.append(el('span', 'badge tag', 'In Entwicklung'));
     const host = hostOf(app);
-    if (host) tags.append(el('span', 'badge tag', `Auch in ${host.title}`));
+    if (host) tags.append(hostLink(host));
 
     const desc = el('p', 'app-card-desc', app.description);
     desc.id = `app-${app.id}-desc`;
@@ -154,15 +169,16 @@
     toggle.setAttribute('aria-expanded', 'false');
     toggle.setAttribute('aria-controls', summary ? `${summary.id} ${desc.id} ${facts.id}` : facts.id);
     toggle.append(el('span', 'visually-hidden', ` zu ${app.title}`));
-    toggle.addEventListener('click', () => {
-      const expand = facts.hidden;
+    const setExpanded = (expand) => {
       facts.hidden = !expand;
       if (summary) {
         summary.hidden = expand;
         desc.hidden = !expand;
       }
       toggle.setAttribute('aria-expanded', String(expand));
-    });
+    };
+    toggle.addEventListener('click', () => setExpanded(facts.hidden));
+    card.expand = () => setExpanded(true);
 
     const footer = el('div', 'app-card-actions');
     footer.append(toggle);
@@ -216,7 +232,7 @@
       text.append(app.title, ' ', el('span', 'badge tag', 'In Entwicklung'));
     }
     const host = hostOf(app);
-    if (host) text.append(' ', el('span', 'badge tag', `Auch in ${host.title}`));
+    if (host) text.append(' ', hostLink(host));
     label.append(text);
     name.append(label);
 
@@ -333,6 +349,28 @@
     try { localStorage.setItem(VIEW_KEY, state.view); } catch (e) { /* private mode */ }
   }
 
+  // Shows one app's tile with its details open: switches to the cards and
+  // clears the filters if they hide it
+  function showApp(id) {
+    const app = apps.find((a) => a.id === id);
+    if (!app) return;
+    if (!matches(app)) resetFilters();
+    if (state.view !== 'cards') setView('cards');
+    render();
+    const card = $(cardId(app));
+    card.expand();
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    card.querySelector('.app-card-toggle').focus({ preventScroll: true });
+  }
+
+  function resetFilters() {
+    $('search').value = '';
+    $('minMaturity').value = '0';
+    $('audienceFilter').querySelectorAll('.pill').forEach((p) =>
+      p.setAttribute('aria-pressed', String(p.dataset.audience === 'all')));
+    Object.assign(state, { query: '', audience: 'all', minMaturity: 0 });
+  }
+
   function init() {
     renderStatic();
     try { setView(localStorage.getItem(VIEW_KEY)); } catch (e) { setView('cards'); }
@@ -358,16 +396,14 @@
       render();
     });
     $('resetFilters').addEventListener('click', () => {
-      $('search').value = '';
-      $('minMaturity').value = '0';
-      $('audienceFilter').querySelectorAll('.pill').forEach((p) =>
-        p.setAttribute('aria-pressed', String(p.dataset.audience === 'all')));
-      Object.assign(state, { query: '', audience: 'all', minMaturity: 0 });
+      resetFilters();
       render();
       $('search').focus();
     });
 
     render();
+    // A link to #app-<id> opens that tile with its details
+    if (location.hash.startsWith('#app-')) showApp(location.hash.slice(5));
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

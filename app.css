@@ -199,3 +199,16 @@
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
+
+/* „Auch in …“ links to the other app's tile */
+.app-card {
+  scroll-margin-top: var(--space-6);
+}
+
+a.app-host-link {
+  text-decoration: none;
+}
+
+a.app-host-link:hover {
+  text-decoration: underline;
+}
