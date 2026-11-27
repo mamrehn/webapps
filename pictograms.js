@@ -182,20 +182,28 @@ window.PICTOGRAMS = {
 
   // A text zoomed out: the original, its summary, one word – top-aligned,
   // so the length shrinks step by step; each paragraph keeps its colour
-  // and is linked to the sentence it became
+  // as it shrinks to one line of the summary
   zoomout: `
     <rect class="paper" x="3" y="5" width="13" height="38" rx="2"/>
-    <path class="blue" d="M6 10h7M6 14h7M6 18h4"/>
-    <path class="orange" d="M6 25h7M6 29h7M6 33h7M6 37h3"/>
-    <rect class="paper" x="21" y="5" width="11" height="20" rx="2"/>
-    <path class="blue" d="M24 11h5"/>
-    <path class="orange" d="M24 19h5"/>
-    <g class="dotted">
-      <path class="blue" d="M16 14 21 11"/>
-      <path class="orange" d="M16 30 21 19"/>
+    <g class="blue">
+      <rect class="tint" x="5.5" y="8" width="8" height="12" rx="1"/>
+      <path d="M7.5 11h4M7.5 14h4M7.5 17h2"/>
     </g>
-    <rect class="paper" x="37" y="5" width="8" height="9" rx="2"/>
-    <path d="M39.5 9.5h3"/>`,
+    <g class="orange">
+      <rect class="tint" x="5.5" y="23" width="8" height="17" rx="1"/>
+      <path d="M7.5 26.5h4M7.5 30h4M7.5 33.5h4M7.5 37h2"/>
+    </g>
+    <rect class="paper" x="20" y="5" width="12" height="20" rx="2"/>
+    <g class="blue">
+      <rect class="tint" x="22.5" y="8" width="7" height="5" rx="1"/>
+      <path d="M24.5 10.5h3"/>
+    </g>
+    <g class="orange">
+      <rect class="tint" x="22.5" y="16" width="7" height="6" rx="1"/>
+      <path d="M24.5 19h3"/>
+    </g>
+    <rect class="paper" x="36" y="5" width="9" height="9" rx="2"/>
+    <path d="M38.5 9.5h4"/>`,
 
   // The NPC answers, the game master checks before the learner sees it
   'dual-llm': `
