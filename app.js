@@ -314,6 +314,7 @@
     $('standaloneGroup').hidden = !cards || standalone.length === 0;
     $('appTableCard').hidden = empty || cards;
     $('noResults').hidden = !empty;
+    writeUrl();
     $('resultCount').textContent = shown.length === apps.length
       ? `${apps.length} Apps`
       : `${shown.length} von ${apps.length} Apps`;
@@ -349,6 +350,48 @@
     }));
   }
 
+  /* --- Settings in the URL ----------------------------------------
+     Search, filters, sort order and view live in the query string
+     (German names, defaults left out), so a link keeps them.
+     ?suche=python&zielgruppe=lehrkraefte&reifegrad=4&sortierung=zeit&ansicht=tabelle */
+  const URL_AUDIENCE = { student: 'lernende', teacher: 'lehrkraefte' };
+  const URL_SORT = { maturity: 'reifegrad', hours: 'zeit', recent: 'zuletzt', title: 'name' };
+  const URL_VIEW = { table: 'tabelle', cards: 'karten' };
+  const keyOf = (map, value) => Object.keys(map).find((key) => map[key] === value);
+
+  function readUrl() {
+    const params = new URLSearchParams(location.search);
+    const query = (params.get('suche') || '').trim();
+    $('search').value = query;
+    state.query = query.toLowerCase();
+
+    state.audience = keyOf(URL_AUDIENCE, params.get('zielgruppe')) || 'all';
+    $('audienceFilter').querySelectorAll('.pill').forEach((p) =>
+      p.setAttribute('aria-pressed', String(p.dataset.audience === state.audience)));
+
+    const options = [...$('minMaturity').options].map((o) => o.value);
+    const min = options.includes(params.get('reifegrad')) ? params.get('reifegrad') : '0';
+    $('minMaturity').value = min;
+    state.minMaturity = Number(min);
+
+    state.sort = keyOf(URL_SORT, params.get('sortierung')) || 'curated';
+    $('sortBy').value = state.sort;
+
+    return keyOf(URL_VIEW, params.get('ansicht'));
+  }
+
+  function writeUrl() {
+    const params = new URLSearchParams();
+    if (state.query) params.set('suche', $('search').value.trim());
+    if (state.audience !== 'all') params.set('zielgruppe', URL_AUDIENCE[state.audience]);
+    if (state.minMaturity) params.set('reifegrad', String(state.minMaturity));
+    if (state.sort !== 'curated') params.set('sortierung', URL_SORT[state.sort]);
+    if (state.view !== 'cards') params.set('ansicht', URL_VIEW[state.view]);
+    const search = params.toString();
+    const url = `${location.pathname}${search ? `?${search}` : ''}${location.hash}`;
+    if (url !== `${location.pathname}${location.search}${location.hash}`) history.replaceState(null, '', url);
+  }
+
   function setView(view) {
     state.view = view === 'table' ? 'table' : 'cards';
     $('viewToggle').querySelectorAll('button').forEach((btn) =>
@@ -380,7 +423,10 @@
 
   function init() {
     renderStatic();
-    try { setView(localStorage.getItem(VIEW_KEY)); } catch (e) { setView('cards'); }
+    // The link's view wins over the one remembered in this browser
+    const urlView = readUrl();
+    if (urlView) setView(urlView);
+    else try { setView(localStorage.getItem(VIEW_KEY)); } catch (e) { setView('cards'); }
 
     $('search').addEventListener('input', (e) => {
       state.query = e.target.value.trim().toLowerCase();
